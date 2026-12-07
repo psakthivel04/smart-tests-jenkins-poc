@@ -1,5 +1,20 @@
 pipeline {
-  agent { label 'st-docker' }
+  agent {
+    kubernetes {
+      yaml '''
+        apiVersion: v1
+        kind: Pod
+        spec:
+          hostAliases:
+            - ip: "192.168.65.254"
+              hostnames: ["host.docker.internal"]
+          containers:
+            - name: jnlp
+              image: local/agent-smart-tests:3
+              imagePullPolicy: IfNotPresent
+      '''
+    }
+  }
   stages {
     stage('Maven Tests') {
       steps {
