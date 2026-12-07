@@ -1,5 +1,5 @@
 pipeline {
-  agent any
+  agent { label 'st-docker' }
   stages {
     stage('Maven Tests') {
       steps {
@@ -7,7 +7,8 @@ pipeline {
           if (env.SMART_TESTS_ENABLED == 'true') {
             withSmartTests {
               sh '''
-                source /Users/psakthivel/IdeaProjects/smart-tests-cli/.venv/bin/activate
+                which smart-tests && smart-tests --version
+                echo "BASE=$SMART_TESTS_BASE_URL"
                 smart-tests subset --from-jenkins --target 80% maven src/test/java > filter.txt
                 cat filter.txt
                 mvn test -Dtest=$(paste -sd, filter.txt)
@@ -20,9 +21,5 @@ pipeline {
       }
     }
   }
-  post {
-    always {
-      junit testResults: 'target/surefire-reports/*.xml'
-    }
-  }
+  post { always { junit testResults: 'target/surefire-reports/*.xml' } }
 }
