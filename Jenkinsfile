@@ -1,22 +1,7 @@
 pipeline {
-  agent {
-    kubernetes {
-      yaml '''
-        apiVersion: v1
-        kind: Pod
-        spec:
-          hostAliases:
-            - ip: "192.168.65.254"
-              hostnames: ["host.docker.internal"]
-          containers:
-            - name: jnlp
-              image: local/agent-smart-tests:3
-              imagePullPolicy: IfNotPresent
-      '''
-    }
-  }
+  agent { label 'st-docker' }
   stages {
-    stage('Maven Tests') {
+    stage('Maven Tests (Smart Tests subset)') {
       steps {
         script {
           if (env.SMART_TESTS_ENABLED == 'true') {
