@@ -16,7 +16,7 @@ pipeline {
     }
   }
   stages {
-    stage('Maven Tests') {
+    stage('Maven Tests (Smart Tests subset)') {
       steps {
         script {
           if (env.SMART_TESTS_ENABLED == 'true') {
