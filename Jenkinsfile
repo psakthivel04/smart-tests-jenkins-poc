@@ -10,18 +10,28 @@ pipeline {
               hostnames: ["host.docker.internal"]
           containers:
             - name: jnlp
-              image: local/agent-smart-tests:3
+              image: local/agent-plain:1
               imagePullPolicy: IfNotPresent
       '''
     }
   }
   stages {
-    stage('Maven Tests') {
+    stage('Install smart-tests CLI (virtualenv)') {
+      steps {
+        sh '''
+          python3.13 -m venv .venv
+          .venv/bin/pip install --no-cache-dir smart-tests-cli
+          .venv/bin/smart-tests --version
+        '''
+      }
+    }
+    stage('Maven Tests (Smart Tests subset)') {
       steps {
         script {
           if (env.SMART_TESTS_ENABLED == 'true') {
             withSmartTests {
               sh '''
+                export PATH="$WORKSPACE/.venv/bin:$PATH"
                 which smart-tests && smart-tests --version
                 echo "BASE=$SMART_TESTS_BASE_URL"
                 smart-tests subset --from-jenkins --target 80% maven src/test/java > filter.txt
