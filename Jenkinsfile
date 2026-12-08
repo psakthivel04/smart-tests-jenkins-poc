@@ -12,6 +12,13 @@ pipeline {
             - name: jnlp
               image: local/agent-smart-tests:3
               imagePullPolicy: IfNotPresent
+              volumeMounts:
+                - name: maven-cache
+                  mountPath: /home/jenkins/.m2
+          volumes:
+            - name: maven-cache
+              persistentVolumeClaim:
+                claimName: maven-cache
       '''
     }
   }
