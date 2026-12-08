@@ -1,22 +1,15 @@
 pipeline {
-  agent {
-    kubernetes {
-      yaml '''
-        apiVersion: v1
-        kind: Pod
-        spec:
-          hostAliases:
-            - ip: "192.168.65.254"
-              hostnames: ["host.docker.internal"]
-          containers:
-            - name: jnlp
-              image: local/agent-smart-tests:3
-              imagePullPolicy: IfNotPresent
-      '''
-    }
-  }
+  agent { label 'st-static' }
   stages {
-    stage('Maven Tests') {
+    stage('Check CLI was provisioned on this agent') {
+      steps {
+        sh '''
+          command -v smart-tests || { echo "smart-tests is not installed on this agent. Run scripts/provision-cli.sh on it."; exit 1; }
+          smart-tests --version
+        '''
+      }
+    }
+    stage('Maven Tests (Smart Tests subset)') {
       steps {
         script {
           if (env.SMART_TESTS_ENABLED == 'true') {
